@@ -1,0 +1,19 @@
+{
+  "name": "queueless",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["mobile", "server"],
+  "scripts": {
+    "start": "npm run app",
+    "app": "node scripts/start-mobile.mjs",
+    "build": "npm run build --workspace mobile",
+    "serve": "npm run start --workspace server",
+    "mobile": "npm run start --workspace mobile",
+    "expo:login": "npm exec --workspace mobile -- expo login",
+    "expo:whoami": "npm exec --workspace mobile -- expo whoami",
+    "server": "npm run dev --workspace server",
+    "test": "npm run test --workspace server",
+    "check": "npm run check --workspace mobile"
+  },
+  "engines": {"node": "^22.16.0 || ^24.3.0 || >=26.0.0"}
+}

@@ -1,0 +1,110 @@
+{
+  "restaurants": [
+    {
+      "id": "garden-bistro",
+      "name": "The Garden Bistro",
+      "tagline": "Pre-order and skip the queue",
+      "cuisine": "Casual Dining",
+      "city": "Thimphu",
+      "distance": "0.3 km",
+      "image": "restaurant",
+      "open": "08:00",
+      "close": "22:00",
+      "timezone": "Asia/Thimphu",
+      "capacity": 2,
+      "defaultServiceMinutes": 6,
+      "accepting": true,
+      "qrCode": "GARDEN-2026",
+      "qrExpires": "2027-12-31T23:59:59Z"
+    },
+    {
+      "id": "mountain-cafe",
+      "name": "Mountain Café",
+      "tagline": "Your daily dose of something good",
+      "cuisine": "Café & Bakery",
+      "city": "Thimphu",
+      "distance": "0.8 km",
+      "image": "restaurant",
+      "open": "07:00",
+      "close": "21:00",
+      "timezone": "Asia/Thimphu",
+      "capacity": 1,
+      "defaultServiceMinutes": 4,
+      "accepting": true,
+      "qrCode": "MOUNTAIN-2026",
+      "qrExpires": "2027-12-31T23:59:59Z"
+    }
+  ],
+  "categories": [
+    "All Items",
+    "Burgers",
+    "Sides",
+    "Beverages"
+  ],
+  "menu": [
+    {
+      "id": "chicken-burger",
+      "name": "Chicken Burger",
+      "description": "Crispy chicken, fresh lettuce and our signature sauce.",
+      "price": 12,
+      "category": "Burgers",
+      "image": "burger",
+      "available": true
+    },
+    {
+      "id": "french-fries",
+      "name": "French Fries",
+      "description": "Golden, crispy fries with a pinch of sea salt.",
+      "price": 5,
+      "category": "Sides",
+      "image": "fries",
+      "available": true
+    },
+    {
+      "id": "iced-latte",
+      "name": "Iced Latte",
+      "description": "Fresh espresso poured over ice and silky milk.",
+      "price": 8,
+      "category": "Beverages",
+      "image": "latte",
+      "available": true
+    }
+  ],
+  "assets": {
+    "restaurant": "assets/restaurant.png",
+    "burger": "assets/burger.png",
+    "fries": "assets/fries.png",
+    "latte": "assets/latte.png",
+    "storefront": "assets/storefront.png",
+    "scanner": "assets/scanner.png"
+  },
+  "demoAccounts": [
+    {
+      "email": "customer@queueless.demo",
+      "password": "QueueLess123!",
+      "role": "customer",
+      "name": "Tashi"
+    },
+    {
+      "email": "staff@queueless.demo",
+      "password": "QueueLess123!",
+      "role": "staff",
+      "restaurantId": "garden-bistro",
+      "name": "Pema • Front of house"
+    },
+    {
+      "email": "kitchen@queueless.demo",
+      "password": "QueueLess123!",
+      "role": "kitchen",
+      "restaurantId": "garden-bistro",
+      "name": "Mei • Kitchen"
+    },
+    {
+      "email": "manager@queueless.demo",
+      "password": "QueueLess123!",
+      "role": "manager",
+      "restaurantId": "garden-bistro",
+      "name": "Tashi • Manager"
+    }
+  ]
+}
