@@ -129,7 +129,43 @@ function Application(){
       else setConnected(false);
     }
   },[restaurantId,session,clearSession]);
-  useEffect(()=>{refresh();const timer=setInterval(()=>{if(AppState.currentState==='active')refresh();},2000);const sub=AppState.addEventListener('change',v=>{if(v==='active')refresh();});return()=>{clearInterval(timer);sub.remove();};},[refresh]);
+  useEffect(() => {
+    let stopped = false;
+    let refreshing = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    async function refreshQueue() {
+      if (stopped || refreshing) return;
+
+      clearTimeout(timer);
+      refreshing = true;
+
+      try {
+        await refresh();
+      } finally {
+        refreshing = false;
+        if (!stopped && AppState.currentState === 'active') {
+          timer = setTimeout(refreshQueue, 2000);
+        }
+      }
+    }
+
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') {
+        void refreshQueue();
+      } else {
+        clearTimeout(timer);
+      }
+    });
+
+    void refreshQueue();
+
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      subscription.remove();
+    };
+  }, [refresh]);
   useEffect(()=>{if(notice){const timer=setTimeout(()=>setNotice(''),7000);return()=>clearTimeout(timer);}},[notice]);
   const perform=async(fn:()=>Promise<void>)=>{if(busy)return;setBusy(true);setError('');try{await fn();}catch(e){if(e instanceof ApiError&&e.status===401&&activeToken.current)clearSession();setError(e instanceof Error?e.message:'Something went wrong. Please retry.');}finally{setBusy(false);}};
   const go=(value:Screen)=>{setScreen(staff?'staff':!session&&!['restaurants','home','menu'].includes(value)?'login':value);setError('');setSheet(null);setCamera(false);};
@@ -201,7 +237,12 @@ function Application(){
       {orderStages.map((stage,index)=><Text key={stage} style={[s.muted,{color:index<=orderStages.indexOf(o.status)?colors.primary:undefined,fontWeight:stage===o.status?'700':'400'}]}>{stage}</Text>)}
     </View>}{staffMode&&nextStatus[o.status]&&(staff?.user.role!=='kitchen'||o.status!=='Ready')&&<View style={{marginTop:14}}><Button small title={`Mark ${nextStatus[o.status]}`} disabled={busy} onPress={()=>staffAction(`/orders/${o.id}`,{status:nextStatus[o.status]})}/></View>}</Card>;
 
-  return <View style={a.root}><StatusBar style="dark"/><SafeAreaView style={a.safe} edges={['top','bottom']}><View style={a.shell}>
+  return <View style={a.root}><StatusBar style="dark"/><SafeAreaView style={a.safe} edges={['top','bottom']}><View
+    style={[
+      a.shell,
+      Platform.OS === 'web' && screen === 'staff' && { maxWidth: 1100 },
+    ]}
+  >
     {(!connected||(lastSync>0&&Date.now()-lastSync>30000))&&<Pressable onPress={refresh} style={a.connection}><Icon name="cloud-offline-outline" size={16} color="#925515"/><Text style={a.connectionText}>Disconnected · data may be outdated · tap to retry</Text></Pressable>}
     {notice!==''&&<Pressable onPress={()=>setNotice('')} style={a.toast}><Icon name="checkmark-circle" size={20} color={colors.success}/><Text style={[s.muted,{flex:1,color:colors.ink}]}>{notice}</Text><Icon name="close" size={16}/></Pressable>}
     {error!==''&&!sheet&&<View accessibilityRole="alert" style={a.error}><Text style={a.errorText}>{error}</Text><Pressable onPress={()=>setError('')}><Icon name="close" size={18} color="#ab3045"/></Pressable></View>}

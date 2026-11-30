@@ -3,7 +3,7 @@
     "name": "QueueLess",
     "slug": "queueless",
     "version": "1.0.0",
-    "platforms": ["android", "ios"],
+    "platforms": ["android", "ios", "web"],
     "orientation": "portrait",
     "scheme": "queueless",
     "userInterfaceStyle": "light",
