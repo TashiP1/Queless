@@ -2,24 +2,20 @@
   "name": "queueless",
   "version": "1.0.0",
   "private": true,
-  "workspaces": [
-    "mobile",
-    "server"
-  ],
+  "workspaces": ["frontend", "backend"],
   "scripts": {
     "start": "npm run app",
     "app": "node scripts/start-mobile.mjs",
-    "build": "npm run build --workspace mobile",
-    "serve": "npm run start --workspace server",
-    "mobile": "npm run start --workspace mobile",
-    "expo:login": "npm exec --workspace mobile -- expo login",
-    "expo:whoami": "npm exec --workspace mobile -- expo whoami",
-    "server": "npm run dev --workspace server",
-    "test": "npm run test --workspace server",
-    "check": "npm run check --workspace mobile",
-    "web": "CORS_ORIGINS=http://localhost:8081 EXPO_PUBLIC_API_URL=http://localhost:3001/api npm run app -- --web --localhost --port 8081"
+    "web": "node scripts/start-mobile.mjs --web --localhost --port 8081",
+    "build": "npm run build --workspace frontend",
+    "serve": "npm run start --workspace backend",
+    "mobile": "npm run start --workspace frontend",
+    "expo:login": "npm exec --workspace frontend -- expo login",
+    "expo:whoami": "npm exec --workspace frontend -- expo whoami",
+    "server": "npm run dev --workspace backend",
+    "db:check": "npm run db:check --workspace backend",
+    "test": "npm run test --workspace backend",
+    "check": "npm run check --workspace frontend"
   },
-  "engines": {
-    "node": "^22.16.0 || ^24.3.0 || >=26.0.0"
-  }
+  "engines": {"node": "^22.16.0 || ^24.3.0 || >=26.0.0"}
 }

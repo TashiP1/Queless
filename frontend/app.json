@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "QueueLess",
+    "slug": "queueless",
+    "version": "1.0.0",
+    "platforms": ["android", "ios", "web"],
+    "orientation": "portrait",
+    "scheme": "queueless",
+    "userInterfaceStyle": "light",
+    "ios": {"bundleIdentifier": "com.queueless.app", "supportsTablet": true},
+    "android": {"package": "com.queueless.app"},
+    "plugins": [
+      ["expo-camera", {"cameraPermission": "Allow QueueLess to scan the restaurant QR code.", "recordAudioAndroid": false}],
+      ["expo-location", {"locationWhenInUsePermission": "Allow QueueLess to sort restaurants by distance when you request it."}]
+    ]
+  }
+}
