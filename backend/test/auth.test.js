@@ -1,21 +1,10 @@
-import test, { before, after } from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../src/app.js';
 import { digest, passwordHash } from '../src/credentials.js';
-import { MemoryStore } from '../test-support/memory-store.js';
+import { credentials, startTestApi } from '../test-support/api-fixture.js';
 
-const store=new MemoryStore();
-let server,base;
-before(async()=>{server=createApp(store).listen(0,'127.0.0.1');await new Promise(resolve=>server.once('listening',resolve));base=`http://127.0.0.1:${server.address().port}/api`;});
-after(()=>new Promise(resolve=>server.close(resolve)));
-async function call(path,{method='GET',body,token}={}) {
-  const response=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},body:body===undefined?undefined:JSON.stringify(body)});
-  return {status:response.status,data:await response.json()};
-}
-const credentials=role=>({email:`${role}@queueless.demo`,password:'QueueLess123!'});
-const login=async role=>(await call('/auth/login',{method:'POST',body:credentials(role)})).data;
-
-test('all three account roles sign in and receive their server-assigned role',async()=>{
+test('customers, staff and managers receive their server-assigned role',async t=>{
+  const { call } = await startTestApi(t);
   for(const role of ['customer','staff','manager']) {
     const result=await call('/auth/login',{method:'POST',body:{...credentials(role),role:'manager'}});
     assert.equal(result.status,200);assert.equal(result.data.user.role,role);
@@ -26,12 +15,14 @@ test('all three account roles sign in and receive their server-assigned role',as
     } else assert.equal((await call('/restaurants/garden-bistro/dashboard',{token:result.data.token})).status,200);
   }
 });
-test('invalid credentials cannot sign in and anonymous registration is disabled',async()=>{
+test('invalid credentials, the retired customer endpoint and anonymous activity requests are rejected',async t=>{
+  const { call } = await startTestApi(t);
   assert.equal((await call('/auth/login',{method:'POST',body:{...credentials('customer'),password:'wrong'}})).status,401);
   assert.equal((await call('/customers',{method:'POST',body:{}})).status,404);
   assert.equal((await call('/me')).status,401);
 });
-test('customer history stays with the account across sign-out and sign-in',async()=>{
+test('customer history stays with the account across sign-out and sign-in',async t=>{
+  const { call, login } = await startTestApi(t);
   const first=await login('customer');
   const receipt=(await call('/restaurants/garden-bistro/verify-qr',{method:'POST',token:first.token,body:{code:'GARDEN-2026'}})).data.receipt;
   const entry=await call('/restaurants/garden-bistro/queue',{method:'POST',token:first.token,body:{receipt,name:'Tashi',partySize:2}});
@@ -43,14 +34,16 @@ test('customer history stays with the account across sign-out and sign-in',async
   const me=await call('/me',{token:second.token});assert.equal(me.data.entries[0].id,entry.data.id);
   const staff=await login('staff');assert.equal((await call('/me',{token:staff.token})).data.entries.length,0);
 });
-test('expired sessions cannot use a customer reference to bypass login',async()=>{
+test('expired sessions cannot use a customer reference to bypass login',async t=>{
+  const { call, login, store } = await startTestApi(t);
   const customer=await login('customer');
   store.data.sessions.find(s=>s.token===digest(customer.token)).expiresAt='2000-01-01T00:00:00Z';
   assert.equal((await call('/me',{token:customer.token})).status,401);
   assert.equal((await call('/me',{token:'old-anonymous-token'})).status,401);
 });
 
-test('customer and staff account creation enforce the same password rules', async () => {
+test('customer and staff account creation enforce the same password rules', async t => {
+  const { call, store } = await startTestApi(t);
   const admin = { email: 'policy-admin@example.test', password: 'legacy-test-password' };
   store.data.users.push({
     id: 'policy-admin', name: 'Policy Admin', email: admin.email, role: 'admin',

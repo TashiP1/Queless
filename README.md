@@ -1,50 +1,27 @@
 # QueueLess
 
-Install [Expo Go for SDK 58](https://expo.dev/go) and connect your phone and computer to the same Wi-Fi.
-
-The Expo app for Android, iOS, and web lives in `frontend/`, and the Express API lives in `backend/`.
-
-## Start the app
-
-Open a terminal in the **Queless** folder. For a fresh copy, install Node.js and run `npm install`. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` to the restricted `queueless_app` connection URL. If you’re starting with a new Supabase project, follow the database restore steps below first.
-
-```powershell
-.\run.cmd app
-```
-
-This starts Expo and the API. Keep the terminal open while using the app. On macOS or Linux, use `npm run app`.
-
-To open QueueLess in a browser on the same computer, run `.\run.cmd web` on Windows or `npm run web` on macOS or Linux from the project folder. Open `http://localhost:8081` if Expo does not open it automatically. The command also starts the Express API. If you already ran `app`, press **Ctrl+C** in that terminal before switching to `web`.
-
-In Supabase **Database → Tables**, select the **queueless** schema to see the app tables.
-
-## Open on your phone
-
-- **Android.** Open Expo Go, tap **Scan QR code**, and scan the QR code in the terminal.
-- **iPhone or iPad.** Sign in to Expo Go and the computer with the same Expo account. In a second PowerShell terminal in the Queless folder, run `.\run.cmd expo:login` and finish signing in in your browser. Run `.\run.cmd expo:whoami` to check the account. Then scan the terminal QR code with the **Camera** app and tap the banner to open QueueLess. On macOS or Linux, use `npm run expo:login` and `npm run expo:whoami`. [Expo sign-in help](https://docs.expo.dev/troubleshooting/expo-go-sign-in-required/)
-
 ## Restore the database
 
-Run these steps once on a new Supabase project. Place the supplied `queueless-demo.sql` next to this README and install the PostgreSQL `psql` client.
+Create a new Supabase project and install `psql`. Run commands from the project folder. The [PostgreSQL dump](<database dump/queueless-demo.sql>) includes sample restaurants, menu items, queue entries, and demo accounts.
 
-1. In the Supabase **Connect** dialog, copy the **Session pooler** host and project reference. From the project folder, connect as the database owner. Replace `POOLER_HOST` and `PROJECT_REF` and enter the owner password when prompted. [Supabase psql guide](https://supabase.com/docs/guides/database/psql)
+1. In Supabase, open **Connect → Session pooler**. Replace `POOLER_HOST` and `PROJECT_REF` below. Enter the database owner password when prompted.
 
    ```powershell
    psql -X -v ON_ERROR_STOP=1 -W "host=POOLER_HOST port=5432 dbname=postgres user=postgres.PROJECT_REF sslmode=verify-full sslrootcert=backend/certs/supabase-prod-ca-2021.crt"
    ```
 
-2. In `psql`, create the application login and set its password. If the login already exists, reuse it and its password.
+2. In `psql`, create the app login and set its password.
 
    ```sql
    CREATE ROLE queueless_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
    \password queueless_app
    ```
 
-3. In the same owner `psql` session, restore the demo tables and sample data and apply the newer migrations.
+3. In the same session, import the dump and apply the latest migrations.
 
    ```text
    BEGIN;
-   \i queueless-demo.sql
+   \i 'database dump/queueless-demo.sql'
    SET LOCAL search_path TO queueless;
    \i backend/migrations/003-index-application-queries.sql
    \i backend/migrations/004-dashboard-pagination-and-login-limits.sql
@@ -52,26 +29,13 @@ Run these steps once on a new Supabase project. Place the supplied `queueless-de
    COMMIT;
    ```
 
-4. Run the SQL under [Database administrator grants](#database-administrator-grants) in the same session to grant access to `queueless_app`. Then enter `\q` to exit `psql`.
+4. After the import finishes, paste the [database grants](#database-administrator-grants) SQL into the same `psql` session. When it completes, enter `\q` to exit.
 
-5. In `backend/.env`, set `DATABASE_URL` using the new app login password. Percent-encode special characters in the password. Keep the owner credentials for database administration. [Supabase database roles](https://supabase.com/docs/guides/database/postgres/roles)
+5. Copy `backend/.env.example` to `backend/.env` and set the URL below. URL-encode special characters in the app login password. Then go to [Set up the project](#set-up-the-project).
 
    ```dotenv
    DATABASE_URL="postgresql://queueless_app.PROJECT_REF:ENCODED_PASSWORD@POOLER_HOST:5432/postgres?sslmode=verify-full"
    ```
-
-6. Run `.\run.cmd db:check` on Windows or `npm run db:check` on macOS or Linux. Then start the app using the steps above. The assessment demo administrator signs in as `admin@queueless.demo` with `QueueLess123!`.
-
-For an existing QueueLess database, connect as the owner and apply the migrations below. Then run the grants under [Database administrator grants](#database-administrator-grants) before starting the updated API.
-
-```text
-BEGIN;
-SET LOCAL search_path TO queueless;
-\i backend/migrations/003-index-application-queries.sql
-\i backend/migrations/004-dashboard-pagination-and-login-limits.sql
-\i backend/migrations/005-restaurant-locations.sql
-COMMIT;
-```
 
 ### Database administrator grants
 
@@ -113,3 +77,30 @@ $$;
 
 COMMIT;
 ```
+
+## Set up the project
+
+1. Install Node.js 22.16 or later in the 22.x series.
+2. In the Queless folder, run `npm ci`.
+3. Run `npm run db:check`. Look for `PostgreSQL connection OK`.
+
+You only need `DATABASE_URL` to run QueueLess.
+
+## Open QueueLess
+
+| Where | Run from the Queless folder | Open the app |
+| --- | --- | --- |
+| Web | `npm run web` | Visit `http://localhost:8081`. |
+| Android | `npm run app` | In Expo Go, tap **Scan QR code** and scan the QR code in the terminal. |
+| iPhone or iPad | `npm run app` | Scan the QR code in the terminal with the **Camera** app, then tap the banner to open Expo Go. |
+
+On your phone, install [Expo Go for SDK 58](https://expo.dev/go) and use the same Wi-Fi as your computer. If Expo asks you to sign in, run `npm run expo:login` on the computer and use the same Expo account on both devices.
+
+Both commands start Expo and the API. Keep the terminal open. Press **Ctrl+C** to stop.
+
+## Administrator sign-in
+
+After restoring `queueless-demo.sql`, use the administrator account included in the dump.
+
+- **Email** `admin@queueless.demo`
+- **Password** `QueueLess123!`
