@@ -6,6 +6,8 @@
       "tagline": "Pre-order and skip the queue",
       "cuisine": "Casual Dining",
       "city": "Thimphu",
+      "latitude": 27.4747,
+      "longitude": 89.6376,
       "distance": "0.3 km",
       "image": "restaurant",
       "open": "08:00",
@@ -13,9 +15,7 @@
       "timezone": "Asia/Thimphu",
       "capacity": 2,
       "defaultServiceMinutes": 6,
-      "accepting": true,
-      "qrCode": "GARDEN-2026",
-      "qrExpires": "2027-12-31T23:59:59Z"
+      "accepting": true
     },
     {
       "id": "mountain-cafe",
@@ -23,6 +23,8 @@
       "tagline": "Your daily dose of something good",
       "cuisine": "Café & Bakery",
       "city": "Thimphu",
+      "latitude": 27.4699,
+      "longitude": 89.6340,
       "distance": "0.8 km",
       "image": "restaurant",
       "open": "07:00",
@@ -30,9 +32,7 @@
       "timezone": "Asia/Thimphu",
       "capacity": 1,
       "defaultServiceMinutes": 4,
-      "accepting": true,
-      "qrCode": "MOUNTAIN-2026",
-      "qrExpires": "2027-12-31T23:59:59Z"
+      "accepting": true
     }
   ],
   "categories": [
@@ -74,37 +74,6 @@
     "restaurant": "assets/restaurant.png",
     "burger": "assets/burger.png",
     "fries": "assets/fries.png",
-    "latte": "assets/latte.png",
-    "storefront": "assets/storefront.png",
-    "scanner": "assets/scanner.png"
-  },
-  "demoAccounts": [
-    {
-      "email": "customer@queueless.demo",
-      "password": "QueueLess123!",
-      "role": "customer",
-      "name": "Tashi"
-    },
-    {
-      "email": "staff@queueless.demo",
-      "password": "QueueLess123!",
-      "role": "staff",
-      "restaurantId": "garden-bistro",
-      "name": "Pema • Front of house"
-    },
-    {
-      "email": "kitchen@queueless.demo",
-      "password": "QueueLess123!",
-      "role": "kitchen",
-      "restaurantId": "garden-bistro",
-      "name": "Mei • Kitchen"
-    },
-    {
-      "email": "manager@queueless.demo",
-      "password": "QueueLess123!",
-      "role": "manager",
-      "restaurantId": "garden-bistro",
-      "name": "Tashi • Manager"
-    }
-  ]
+    "latte": "assets/latte.png"
+  }
 }
